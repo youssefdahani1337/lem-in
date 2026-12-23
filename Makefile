@@ -1,40 +1,46 @@
 NAME		= lem-in
 VISU		= visu-hex
 
-CC		= gcc
+CC			= gcc
 CFLAGS		= -Wall -Wextra -Werror
+CPPFLAGS	= -Iincludes -MMD -MP
 
 SRCDIR		= src
-INCDIR		= includes
+OBJDIR		= obj
 
-SRCS		= $(SRCDIR)/main.c \
-		  $(SRCDIR)/utils.c \
-		  $(SRCDIR)/farm.c \
-		  $(SRCDIR)/input.c \
-		  $(SRCDIR)/algo.c \
-		  $(SRCDIR)/simulate.c
+COMMON		= farm.c utils.c output.c input.c parse.c parse_line.c rooms.c
+SRCS		= main.c $(COMMON) graph.c flow.c paths.c simulate.c
+VISU_SRCS	= $(COMMON) visu/main.c visu/setup.c visu/moves.c visu/draw.c \
+			  visu/render.c
 
-OBJS		= $(SRCS:.c=.o)
-
-VISU_SRC	= $(SRCDIR)/visu-hex.c
+OBJS		= $(SRCS:%.c=$(OBJDIR)/%.o)
+VISU_OBJS	= $(VISU_SRCS:%.c=$(OBJDIR)/%.o)
+DEPS		= $(OBJS:.o=.d) $(VISU_OBJS:.o=.d)
 
 all:		$(NAME) $(VISU)
 
+bonus:		$(VISU)
+
 $(NAME):	$(OBJS)
-		$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-$(VISU):	$(VISU_SRC)
-		$(CC) $(CFLAGS) -o $(VISU) $(VISU_SRC)
+$(VISU):	$(VISU_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(VISU_OBJS)
 
-%.o:		%.c
-		$(CC) $(CFLAGS) -I$(INCDIR) -c $< -o $@
+$(OBJDIR)/%.o:	$(SRCDIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
 clean:
-		rm -f $(OBJS)
+	rm -rf $(OBJDIR)
 
 fclean:		clean
-		rm -f $(NAME) $(VISU)
+	rm -f $(NAME) $(VISU)
 
-re:		fclean all
+re:
+	$(MAKE) fclean
+	$(MAKE) all
 
-.PHONY:		all clean fclean re
+-include $(DEPS)
+
+.PHONY:		all bonus clean fclean re
