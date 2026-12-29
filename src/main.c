@@ -1,4 +1,4 @@
-#include "../includes/lem_in.h"
+#include "lem_in.h"
 
 int	main(void)
 {
@@ -10,7 +10,7 @@ int	main(void)
 	find_paths(farm);
 	print_input(farm);
 	simulate(farm);
-	buf_flush();
+	out_flush(farm);
 	free_farm(farm);
 	return (0);
 }
