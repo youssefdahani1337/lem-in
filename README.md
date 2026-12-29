@@ -313,7 +313,7 @@ Room coordinates are only used here, to place the rooms on screen.
 
 ## Author
 
-**Your Name** — [@your-github](https://github.com/your-github) — 1337 / 42 student
+**Youssef Dahani && Marouane katfi** — 1337 / 42 student
 
 ---
 
